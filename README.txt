@@ -1,4 +1,22 @@
-1) github.com এ নতুন repo বানাও, এই ফোল্ডারের সব ফাইল upload করো (.github ফোল্ডার সহ)
-2) Actions ট্যাবে "Build APK" চলবে (~5 মিনিট)
-3) শেষে Artifacts থেকে star-defender ডাউনলোড করো -> app-debug.apk (ফোনে install) + app-release.aab
-Play Store এর জন্য: AAB কে নিজের keystore দিয়ে sign করতে হবে, আর appId বদলাও (capacitor.config.json)।
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 20}
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: 17}
+      - run: mkdir -p www && cp index.html www/
+      - run: npm install
+      - run: npx cap add android
+      - run: npx cap sync android
+      - run: cd android && chmod +x gradlew && ./gradlew assembleDebug bundleRelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: star-defender
+          path: |
+            android/app/build/outputs/apk/debug/*.apk
+            android/app/build/outputs/bundle/release/*.aab
