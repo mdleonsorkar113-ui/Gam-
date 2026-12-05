@@ -11,13 +11,15 @@ jobs:
         with: {node-version: 20}
       - uses: actions/setup-java@v4
         with: {distribution: temurin, java-version: 17}
-      - run: mkdir -p www && cp index.html www/
+      - run: mkdir -p www assets && cp index.html www/ && cp icon-*.png assets/
       - run: npm install
+      - run: npm install --no-save @capacitor/assets
       - run: npx cap add android
+      - run: npx capacitor-assets generate --android
       - run: npx cap sync android
       - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ github.run_number }}
-          name: Star Defender v${{ github.run_number }}
+          name: LONC FIRE v${{ github.run_number }}
           files: android/app/build/outputs/apk/debug/app-debug.apk
